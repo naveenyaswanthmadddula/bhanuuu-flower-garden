@@ -1,0 +1,70 @@
+@font-face{font-family:Caveat;font-weight:700;src:url(fonts/Caveat_700Bold.ttf) format('truetype');font-display:swap}
+@font-face{font-family:Lora;src:url(fonts/Lora_400Regular.ttf) format('truetype');font-display:swap}
+:root{--ink:#78304e;--script:700 1.5rem/1.1 Caveat,cursive}
+nav{font-size:14px}
+#mail{
+ --size:clamp(102px,min(39vw,19dvh),173px);
+ position:absolute;bottom:max(calc(env(safe-area-inset-bottom) + 28px),7dvh);
+ background:none;backdrop-filter:none;border:0;color:#fff5de;
+ flex-direction:column;gap:10px;padding:0 12px;justify-content:center;
+ left:50%;transform:translateX(-50%);animation:arrive 1.05s cubic-bezier(.17,.72,.29,1.14) both;
+ border-radius:8px;touch-action:manipulation
+}
+#mail:focus-visible,:is(#closeLetter,#sound):focus-visible{outline:2px solid #f3ae79;outline-offset:4px}
+#mail:before{position:absolute;content:"";inset:-55%;background:radial-gradient(ellipse,#f6ac935e,transparent 62%);pointer-events:none;z-index:-1}
+#mail .parcel{
+ width:var(--size);aspect-ratio:1.58;display:block;position:relative;
+ background:linear-gradient(140deg,#5e3260,#bd7392);box-shadow:0 11px 28px #0008,0 0 27px #f18caf62;
+ border-radius:5px;perspective:540px;animation:float 3.6s ease-in-out infinite
+}
+@keyframes arrive{from{opacity:0;transform:translate(-50%,60%) scale(.65)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+.parcel>*{position:absolute;pointer-events:none}
+.fold{inset:0;transform-origin:top;z-index:3;filter:drop-shadow(0 2px 2px #74324e61);transition:transform .55s,z-index 0s .26s}
+.fold:before,.fold:after,.pocket:before,.pocket:after{position:absolute;content:"";inset:0;border-radius:4px}
+.fold:before,.fold:after{clip-path:polygon(0 0,100% 0,100% 4%,52% 63%,48% 63%,0 4%)}
+.fold:before{background:linear-gradient(135deg,#f6d17a,#fffac5,#b16b30)}
+.fold:after{background:linear-gradient(160deg,#fff7ea,#ffe1e2 36%,#e7afcb);transform:translateY(-2px)}
+.insert{inset:5% 5% 10%;background:#fffaed;color:var(--ink);border-radius:3px;font:var(--script);font-size:calc(var(--size)*.16);padding-top:7%;box-shadow:inset 0 0 0 3px #fff5dc,inset 0 0 0 4px #d7ad61;transition:transform .45s}
+.pocket{inset:0;z-index:2;overflow:hidden;border-radius:4px}
+.pocket:before{background:linear-gradient(100deg,#f8cddd,#de94b3 48%,#f7cede);clip-path:polygon(0 0,50% 59%,100% 0,100% 100%,0 100%)}
+.pocket:after{background:linear-gradient(160deg,#e797ac,#ffe5e7 77%,#f3bacb);clip-path:polygon(0 98%,46% 43%,54% 43%,100% 98%,100% 100%,0 100%)}
+.seal{left:50%;top:53%;z-index:4;transform:translate(-50%,-50%);width:24%;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle at 38% 26%,#da4c67,#971637 63%,#670c24);box-shadow:0 3px 6px #65163699,inset 2px 2px 3px #ffac96,inset -2px -2px 3px #640919;border-radius:49% 52% 45% 51%;color:#ffe393;font-size:calc(var(--size)*.138);text-shadow:1px 1px 1px #601322;transition:opacity .23s}
+.seal:after{content:"";position:absolute;inset:12%;border-radius:50%;border:1px solid #f9a18a;box-shadow:0 0 3px #591128}
+.parcel .spray{z-index:5;width:63%;bottom:-12%;left:-23%;transform:rotate(9deg)}
+.parcel i{z-index:6;top:-18%;right:-7%;text-shadow:0 0 8px gold;color:#ffeaba;font:21px Georgia;animation:gleam 2s infinite alternate}
+.parcel i:nth-last-child(2){top:71%;right:-13%;font-size:12px;animation-delay:-1s}
+.parcel i:last-child{left:-12%;right:auto;top:10%;animation-delay:-1.5s;font-size:15px}
+@keyframes gleam{from{transform:scale(.5);opacity:.45}to{transform:scale(1.12);opacity:1}}
+.prompt{font:var(--script);text-shadow:0 1px 6px #09021f,0 1px 4px #09021f;transition:opacity .25s}
+#mail:hover .seal{filter:brightness(1.16)}
+#mail.opening .fold{transform:rotateX(179deg);z-index:0}
+#mail.opening .seal,#mail.opening .prompt{opacity:0}
+#mail.opening .insert{transform:translateY(-58%);transition-delay:.29s}
+#letter{padding:0;background:transparent;overflow:visible;border:none;width:min(92vw,510px);max-width:none;max-height:none;color:#42253b;user-select:text}
+#letter[open]{animation:unfold .53s cubic-bezier(.17,.87,.29,1) both}
+@keyframes unfold{from{transform:translateY(35vh) scale(.25) rotate(-6deg);opacity:.15}to{opacity:1;transform:none}}
+#letter::backdrop{background:#05031fc4;backdrop-filter:blur(7px)}
+.paper{position:relative;border-radius:9px;background:radial-gradient(ellipse at top right,#f7dee790,transparent 55%),linear-gradient(116deg,#fff5e9,#fffcf3 43%,#fff3ef);box-shadow:0 10px 55px #0005,0 0 44px #fa96c318,inset 0 0 23px #d29a7533}
+.paper:before{content:"";position:absolute;inset:8px;pointer-events:none;border:1px solid #c68b4c99;outline:1px solid #c68b4c44;outline-offset:3px;border-radius:4px}
+.paper .spray{position:absolute;pointer-events:none;top:-25px;left:-14px;width:clamp(108px,35%,165px);transform:rotate(8deg)}
+:is(#closeLetter,#sound){position:absolute;top:12px;right:12px;color:#83334f;padding:10px;border:0;background:transparent;z-index:2;backdrop-filter:none}
+:is(#closeLetter,#sound) svg{height:21px;width:21px}
+:is(#closeLetter,#sound):hover{background:#bb73811a}
+.message{font:400 clamp(1rem,2.06vh,1.135rem)/1.55 Lora,Georgia,serif;max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(43px,7dvh,64px) clamp(25px,7.7vw,46px) 45px;scrollbar-width:thin;scrollbar-color:#c99599 transparent}
+.message p{margin:0 0 .85em}
+.message h1,.sign{font:var(--script);color:var(--ink)}
+.message h1{margin:0 0 .24em;font-size:clamp(2rem,8vw,2.65rem)}
+.message .again{margin-bottom:.22em}
+.message .sign{font-size:clamp(1.45rem,6.25vw,2rem);margin:0;text-wrap:balance}
+.sign span{font-size:.72em}
+.ornament{display:flex;align-items:center;justify-content:center;gap:8px;position:absolute;bottom:12px;width:100%;pointer-events:none;font:19px Georgia;color:#b57a48}
+.ornament:before,.ornament:after{content:"";width:17%;height:1px;background:linear-gradient(90deg,transparent,#c79858)}
+.ornament:after{transform:rotate(180deg)}
+@media(max-height:700px){#mail{bottom:27px;gap:4px}.message{padding-top:42px;line-height:1.43}.message p{margin-bottom:.62em}.paper .spray{width:110px}.ornament{display:none}.paper{padding:12px 0}.message{max-height:80dvh;padding-bottom:20px}}
+@media(max-height:530px) and (orientation:landscape){#mail{left:81%;bottom:11dvh}}
+@media(prefers-reduced-motion:reduce){#mail,#mail .parcel,.parcel i,#letter[open]{animation:none}.fold,.insert{transition:none}}
+
+#sound{right:54px}
+#sound .on,#sound.playing .off{display:none}
+#sound.playing .on{display:inline}
