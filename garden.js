@@ -15,7 +15,8 @@ const atlas=[];
 const clamp=x=>Math.max(0,Math.min(1,x));
 function smooth(a,b,x){x=clamp((x-a)/(b-a));return x*x*(3-2*x)}
 function layer(w,h){let cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv.getContext('2d')}
-let seed=44;
+// Preserve the original garden layout and butterfly paths. The new 3D meshes use their own random sequence.
+let seed=726744036;
 function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 const many=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 const fetchImage=path=>new Promise((ok,fail)=>{let img=new Image;img.onload=()=>ok(img);img.onerror=fail;img.src=path});
@@ -311,6 +312,7 @@ function stem(x,y,size,p){
  c.restore();
 }
 // Each flower follows one continuous path from its stem into a sampled point of the portrait.
+const closeUp=layer(288,288);
 const visible=[],occupied=new Uint8Array(192*192);
 function occlusion(){
  // Cover opaque flower centres from front to back before painting distant layers.
@@ -351,7 +353,7 @@ function garden(t,clock){
    let size=k*f.size*(zone===0?.84+.16*smooth(1.3,2.5,t):1),bright=.5+.5*sin(clock*(2.3+f.speed)+p+.6*sin(clock*2+q));
    let opacity=zone===-1?.12+.61*bright*bright:zone===1?.9+bright*.1:zone===2?1:.26+.68*bright*bright;
    opacity=mix(opacity,.96,rise);
-   if(low>0)opacity=mix(opacity,.64+.36*bright,low)*smooth(.765,.94,depth)*(.26+.74*smooth(19,6,depth));
+   if(low>0)opacity=mix(opacity,.91+.09*bright,low)*smooth(.765,.94,depth)*(.26+.74*smooth(19,6,depth));
    if(rise>0&&zone===1)kind=[0,1,2,6,7,8][f.index%6];
    if(near>0){
      const target=f.target,theta=p+near*1.92+u*.9,rad=(1-u)*f.r*Math.max(510,Math.min(780,height*.51));
@@ -367,26 +369,34 @@ function garden(t,clock){
  }
  visible.sort((a,b)=>b.order-a.order);
  occlusion();
- if(low>.18){
+ if(low>.18&&t<7.9){
    meadowGrass(t,low);
    for(let f of visible)if(!f.skip&&f.s>49&&f.order<7){
-    c.globalAlpha=low*f.alpha;stem(f.sx,f.sy,f.s,f.p);
+    c.globalAlpha=low*f.alpha*smooth(7.9,7.13,t);stem(f.sx,f.sy,f.s,f.p);
    }
+ }
+ let detailed=0;
+ for(let j=visible.length-1;j>=0;j--){
+   const f=visible[j];
+   f.detail=!f.skip&&f.s*ratio>139&&f.s>140&&detailed++<2;
  }
  for(let f of visible){
    if(f.skip)continue;
-   let x=f.sx,y=f.sy,s=f.s,rot=f.spin+.08*sin(t+f.p)+lift*2,alpha=f.alpha;
+   let x=f.sx,y=f.sy,s=f.s,alpha=f.alpha;
    let a=f.light;
    if((a>.91||f.zone===1&&a>.68||s>70&&a>.56)&&s>8){
     c.globalAlpha=alpha*(.1+.24*a*a);
     c.drawImage(coronas[f.id],x-s,y-s,s*2,s*2);
    }
    c.globalAlpha=alpha;
-   let sprite=petal(f.id,s);
-   if(s<44)c.drawImage(sprite,x-s*.5,y-s*.5,s,s);
-   else {
-    c.save();c.translate(x,y);
-    c.scale(1,1-low*(.19+.17*cos(f.q)));c.rotate(rot);
+   if(s<36)c.drawImage(petal(f.id,s),x-s*.5,y-s*.5,s,s);
+   else{
+    // Tilt into the passing camera, with individual stems facing different ways.
+    const tilt=.15+low*(.565+.38*cos(f.q)+.21*sin(A*3.2+f.p)+.08*sin(t*2+f.p));
+    const roll=.46*sin(f.spin+A*1.7)+.1*cos(t+f.p)+lift*2.2;
+    const sprite=f.detail?flowerView(f.id,288,tilt,1.77*f.id+.42*sin(f.q+B*2.2)+.12*sin(t*2+f.p),closeUp):
+      angles[f.id][Math.min(4,Math.round(Math.max(0,tilt-.15)/.29))];
+    c.save();c.translate(x,y);c.rotate(roll);
     c.drawImage(sprite,-s*.5,-s*.5,s,s);c.restore();
    }
    if(a>.974&&s>10){
@@ -456,10 +466,95 @@ function portrait(t){
 }
 // Hold the opening tableau while the lights trace it, then resume the dive.
 const hold=1.56;
+// Sample only the blossoms in the lettering. Keep the garden's random sequence intact.
+const rows=[];
+fetchImage('greeting.png').then(img=>{
+ for(let row=0;row<2;row++){
+  const ink=layer(941,580);
+  ink.scale(941/600,580/370);
+  ink.beginPath();
+  ink.moveTo(0,row?370:0);
+  for(const [x,y] of [[0,207],[112,162],[151,148],[221,136],[300,128],[378,136],[449,148],[488,162],[600,207],[600,row?370:0]])ink.lineTo(x,y);
+  ink.closePath();ink.clip();ink.drawImage(img,0,0,600,370);
+  const rgba=ink.getImageData(0,0,941,580).data;
+  const buds=[];
+  for(let y=5;y<370;y+=9)for(let x=5;x<600;x+=9){
+   if(rgba[4*(Math.floor(y*580/370)*941+Math.floor(x*941/600))+3]<170)continue;
+   const p=x*7.31+y*2.71;
+   buds.push({x,y,p,delay:row*.69+abs(x-300)/270+.13*sin(p),kind:[0,5,4,2][buds.length%4]});
+  }
+  rows.push({ink:ink.canvas,buds,mask:layer(941,580)});
+ }
+});
+function newYear(t){
+ if(rows.length!==2||t<=15.55)return;
+ const time=t-15.55;
+ const tall=height>=1110;
+ const size=tall?Math.min(1.17,(height/2-369)/258):Math.min(1.72,(width/2-185)/251,(width/2-105)/348);
+ const top=tall?-369-258*size:-height/2+Math.min(44,12+size*12);
+ c.save();
+ for(let row=0;row<2;row++){
+  const {ink,buds,mask}=rows[row];
+  const s=size*(row ? .80 : 1);
+  const y0=top+(row?76*size:0);
+  const split=row?288:348;
+  const gap=tall?0:row?181:102;
+  // Center the visible H–Y span (116..498), independent of the gap between the two Ps.
+  const anchor=row ? (tall?300:split) : 307;
+  const dx=x=>(x-anchor)*s+(x<split?-gap:gap);
+  let paper=ink;
+  if(time<3.6){
+   mask.setTransform(941/600,0,0,580/370,0,0);
+   mask.globalCompositeOperation='source-over';
+   mask.clearRect(0,0,600,370);
+   mask.fillStyle='white';
+   for(const b of buds){
+    const r=23*smooth(.81,1.5,time-b.delay);
+    if(r>0)mask.fillRect(b.x-r,b.y-r,2*r,2*r)
+   }
+   // Fade the remaining edges into the original flower artwork.
+   mask.globalAlpha=smooth(2.75,3.48,time);
+   mask.fillRect(0,0,600,370);
+   mask.globalAlpha=1;
+   mask.globalCompositeOperation='source-in';
+   mask.drawImage(ink,0,0,600,370);
+   paper=mask.canvas;
+  }
+  c.globalAlpha=1;
+  if(tall)c.drawImage(paper,dx(0),y0,600*s,370*s);
+  else for(const [a,b] of [[0,split],[split,600]]){
+   c.drawImage(paper,a*941/600,0,(b-a)*941/600,580,dx(a),y0,(b-a)*s,370*s);
+  }
+  for(const b of buds){
+   const u=time-b.delay,x=dx(b.x),y=y0+b.y*s;
+   if(u>0&&u<1.28&&sin(b.p*17)>.22){
+    const k=smooth(0,1.18,u),side=x<0?-1:1;
+    const bend=sin(k*Math.PI);
+    const px=x*k+side*((1-k)*(64+46*cos(b.p))+bend*(112+58*sin(b.p)));
+    const py=y*k+(1-k)*(-108+86*sin(b.p)) - bend*54*cos(b.p);
+    const z=(11+6*sin(b.p))*s*(.45+.65*k);
+    c.save();
+    c.globalAlpha=smooth(0,.34,u)*(1-smooth(.88,1.28,u));
+    c.translate(px,py);c.rotate(b.p+side*(1-k)*3);
+    c.drawImage(flowers[b.kind],-z/2,-z/2,z,z);
+    c.restore();
+   }
+   if(time>2.25&&sin(b.p*53)>.85){
+    const sweep=smooth(2.25,3.93,time)*920-460;
+    const shine=Math.max(0,1-abs(b.x-300-sweep)/64);
+    const z=(24+23*shine)*s;
+    c.globalAlpha=.86*shine+.32*pow(.5+.5*sin(t*2.1+b.p),14);
+    c.drawImage(spark.canvas,x-z/2,y-z/2,z,z);
+   }
+  }
+ }
+ c.restore();
+}
 function render(clock){
  const t=clock<.77+hold?clock*.77/(.77+hold):clock-hold;
  turn=mix(turn,pointer,.085);pitch=mix(pitch,tilt,.085);
  camera(t);sky(t);
+ newYear(t);
  if(t>9.72)portrait(t);
  if(t<11.75){garden(t,clock);shimmer(t);traceHeart(clock,t)}
  const mood=smooth(7.4,9.6,t);
@@ -495,13 +590,6 @@ function assignPortrait(img,original){
 }
 $('replay').onclick=replay;
 document.addEventListener('visibilitychange',()=>prev=0);
-$('photo').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- const url=URL.createObjectURL(file);
- try{assignPortrait(await fetchImage(url),false);$('stage').ariaLabel='A garden of flowers gathers into your chosen portrait.';replay()}
- catch{alert('Please choose another photo.')}
- finally{URL.revokeObjectURL(url);e.target.value=''}
-};
 render(0);
 fetchImage('portrait.png').then(img=>{
  assignPortrait(img,true);

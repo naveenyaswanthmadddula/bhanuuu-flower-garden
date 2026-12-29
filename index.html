@@ -10,15 +10,13 @@
 body{margin:0;overflow:hidden;background:#010318;color:#fff7fa;font:13px system-ui,sans-serif;user-select:none}
 main{display:grid;place-items:center;position:fixed;inset:0;background:radial-gradient(ellipse at center,#121446 0%,#01031b 57%,#010111 100%);isolation:isolate}
 nav{position:absolute;display:flex;gap:8px;top:max(env(safe-area-inset-top),14px);left:14px}
-button,label{display:flex;align-items:center;gap:7px;cursor:pointer;color:inherit;background:#08071aa1;border:1px solid #ffecf436;backdrop-filter:blur(10px);border-radius:24px;font:inherit;padding:10px 14px}
-button:hover,label:hover,label:focus-within{background:#2f1732}
-input{position:absolute;opacity:0;pointer-events:none;width:1px}
+button{display:flex;align-items:center;gap:7px;cursor:pointer;color:inherit;background:#08071aa1;border:1px solid #ffecf436;backdrop-filter:blur(10px);border-radius:24px;font:inherit;padding:10px 14px}
+button:hover{background:#2f1732}
 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none}
-small{position:absolute;right:15px;bottom:max(env(safe-area-inset-bottom),12px);font-size:12px;color:#fff6fac2;text-shadow:0 1px 4px black}
-#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}nav,small{transition:opacity .6s}main.dim nav:not(:hover):not(:focus-within){opacity:.5}small{opacity:.78;pointer-events:none}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}nav{transition:opacity .6s}main.dim nav:not(:hover):not(:focus-within){opacity:.5}
 </style>
-<link rel="stylesheet" href="letter.css">
+<link rel="stylesheet" href="letter.css?v=8">
 </head>
 <body>
 <main>
@@ -26,8 +24,7 @@ small{position:absolute;right:15px;bottom:max(env(safe-area-inset-bottom),12px);
 <canvas id="scene"></canvas>
 </div>
 <nav><button id="replay"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Play again</button>
-<label><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m21 15-5-5-10 10"/></svg>Your photo<input type="file" id="photo" accept="image/*"></label></nav>
-<small>garden inspired by @arpita_techai</small>
+</nav>
 <button id="mail" hidden aria-label="Open your New Year letter" aria-haspopup="dialog" aria-controls="letter">
  <span class="parcel" aria-hidden="true">
   <span class="fold"></span>
@@ -60,5 +57,5 @@ small{position:absolute;right:15px;bottom:max(env(safe-area-inset-bottom),12px);
   <div class="ornament" aria-hidden="true">♡</div>
  </div>
 </dialog>
-<script src="botany.js"></script><script src="letter.js"></script><script src="light.js"></script><script src="garden.js"></script>
+<script src="blossoms.js?v=8"></script><script src="botany.js?v=8"></script><script src="letter.js"></script><script src="light.js"></script><script src="garden.js?v=13"></script>
 </body></html>
